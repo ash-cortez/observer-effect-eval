@@ -8,3 +8,7 @@ __pycache__/
 # Secrets. Never commit API keys.
 .env
 .env.*
+
+# Private working notes
+plan.txt
+slack_thread_draft.txt
