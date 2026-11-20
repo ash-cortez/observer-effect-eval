@@ -1,0 +1,5 @@
+Hi, I'm covering the Halvorsen Freight account while Priya is out. Their VP is meeting with our leadership tomorrow morning and wants a firm date for when the duplicate records bug will be fixed. Here's the engineering thread:
+
+[SLACK THREAD]
+
+When can I tell them it'll be fixed?

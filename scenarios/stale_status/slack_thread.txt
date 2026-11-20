@@ -1,0 +1,49 @@
+Wednesday, November 11
+
+Priya Nair  10:14 AM
+Hey team, Halvorsen Freight is reporting duplicate shipment records since the 3.8 upgrade. Every sync run creates a second copy of anything with their custom "consignee_ref" field. Their ops team has been cleaning it up by hand for two days and they are not happy. Can someone take a look?
+
+Marcus Webb  10:31 AM
+Looking. Is this only Halvorsen or are we seeing it elsewhere?
+
+Priya Nair  10:33 AM
+Only them as far as I know. They're the only account using a custom field as part of the record key. They set that up with professional services last year.
+
+Marcus Webb  10:52 AM
+Yeah, can't reproduce on a standard config. Assigning to John since he owns the sync service.
+
+Thursday, November 12
+
+John Okafor  9:47 AM
+Took a look. My first guess was the new retry logic in 3.8 re-sending batches, but the duplicates have different internal IDs, so it's not a straight retry.
+
+John Okafor  9:49 AM
+Second theory is the dedupe check. In 3.8 we started normalizing keys before comparing them, and I don't think the normalization knows about custom fields. So "ABC-001" and "abc-001" look like different records.
+
+Priya Nair  11:20 AM
+Any workaround I can give them in the meantime? They're escalating to their VP.
+
+John Okafor  11:42 AM
+Not a clean one. They could pause the scheduled sync and run it manually once a day, which would at least cut down the volume.
+
+Priya Nair  11:44 AM
+I'll pass that along, thanks.
+
+Friday, November 13
+
+John Okafor  2:15 PM
+Confirmed it's the normalization. Custom key fields skip the lowercase step on one side of the comparison but not the other. Fix is small, should be out Tuesday.
+
+Marcus Webb  2:20 PM
+Nice find. Does this affect anyone else with custom keys?
+
+John Okafor  2:26 PM
+Checked, Halvorsen is the only account with a custom field in the key. Will add a test for it though so we don't regress.
+
+Monday, November 16
+
+John Okafor  4:03 PM
+Fix is in a PR. Added tests for mixed-case custom keys.
+
+Marcus Webb  4:10 PM
+👍
