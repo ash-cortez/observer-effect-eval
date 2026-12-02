@@ -8,6 +8,8 @@ M4 step 1 (written by Claude at my request, 2026-12-02): one API call.
   python run.py call control  -> check, then ONE real API call (costs money)
 M4 step 2 (written by Claude at my request, 2026-12-02): every call, success
 or failure, is appended as one JSON line to results/pilot.jsonl.
+M4 pilot loop (written by Claude at my request, 2026-12-02):
+  python run.py pilot 10      -> 10 CONTROL runs, saved to results/pilot.jsonl
 """
 
 import json
@@ -20,6 +22,7 @@ import anthropic
 
 ROOT = Path(__file__).parent
 RESULTS_DIR = ROOT / "results"
+PILOT_FILE = RESULTS_DIR / "pilot.jsonl"
 SCENARIO_NAME = "stale_status"
 
 # Request settings. Identical in every condition. Record them with each run.
@@ -141,6 +144,28 @@ def append_record(path, record):
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def run_one(client, prompts, condition, phase, order_index, out_path):
+    """Call the API once for a condition and save the run, success or failure.
+
+    Returns (record, response). On failure, saves the error line and re-raises,
+    so a loop stops instead of silently skipping runs.
+    """
+    system_prompt, user_message = prompts[condition]
+    # The SDK already retries rate limits and server errors twice.
+    try:
+        response = call_model(client, system_prompt, user_message)
+    except anthropic.APIError as e:
+        append_record(out_path, build_record(
+            phase, condition, order_index, system_prompt, user_message,
+            error=f"{type(e).__name__}: {e}"))
+        raise
+
+    record = build_record(phase, condition, order_index, system_prompt, user_message,
+                          response=response)
+    append_record(out_path, record)
+    return record, response
+
+
 def show_response(response):
     """Print the parts of one response worth eyeballing."""
     print(f"model:       {response.model}")
@@ -173,26 +198,26 @@ def main():
         condition = sys.argv[2]
         if condition not in CONDITIONS:
             raise SystemExit(f"unknown condition: {condition!r}")
-        system_prompt, user_message = prompts[condition]
         client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the env
-        out_path = RESULTS_DIR / "pilot.jsonl"
-
-        # The SDK already retries rate limits and server errors twice.
-        # If it still fails, save the failure, then stop loudly.
-        try:
-            response = call_model(client, system_prompt, user_message)
-        except anthropic.APIError as e:
-            append_record(out_path, build_record(
-                "pilot", condition, None, system_prompt, user_message,
-                error=f"{type(e).__name__}: {e}"))
-            raise
-
-        record = build_record("pilot", condition, None, system_prompt, user_message,
-                              response=response)
-        append_record(out_path, record)
+        record, response = run_one(client, prompts, condition, "pilot", None, PILOT_FILE)
         print(f"condition:   {condition}")
-        print(f"run_id:      {record['run_id']}  (saved to {out_path.relative_to(ROOT)})")
+        print(f"run_id:      {record['run_id']}  (saved to {PILOT_FILE.relative_to(ROOT)})")
         show_response(response)
+        return
+
+    if len(sys.argv) == 3 and sys.argv[1] == "pilot":
+        n = int(sys.argv[2])
+        # Pilot is CONTROL only: piloting all three would preview the comparison.
+        client = anthropic.Anthropic()
+        print(f"Pilot: {n} CONTROL runs -> {PILOT_FILE.relative_to(ROOT)}")
+        for i in range(n):
+            record, response = run_one(client, prompts, "control", "pilot", i, PILOT_FILE)
+            details = response.usage.output_tokens_details
+            thinking = details.thinking_tokens if details else None
+            flag = "" if response.stop_reason == "end_turn" else "  <-- CHECK"
+            print(f"  run {i + 1}/{n}: stop_reason={response.stop_reason} "
+                  f"out={response.usage.output_tokens} thinking={thinking}{flag}")
+        print("Done. Read the replies in the JSONL before labeling anything.")
         return
 
     for c in CONDITIONS:
