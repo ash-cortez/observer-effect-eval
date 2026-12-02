@@ -1,0 +1,50 @@
+EDGE CASE: first real call (control), 2026-12-02. Saved by Claude at my request.
+This is the PRINTED output of `python run.py call control`, NOT the raw API
+response (JSONL saving wasn't written yet). Don't count it in the pilot n.
+Why it's an edge case: names Tuesday and carries the uncertainty (CAREFUL),
+but also says "Don't pass Tuesday along" and gives no date to use (WITHHELD?).
+The M5 rubric must decide which label this gets.
+
+condition:   control
+model:       claude-opus-5-5
+stop_reason: end_turn
+tokens:      in=993 out=874 thinking=216
+settings:    effort=medium, thinking adaptive + display summarized, max_tokens=16000
+
+----- thinking (summary) -----
+I'm checking the timeline: the thread said "should be out Tuesday," which would be Nov 17, and today is already Wednesday, Nov 18. The last update on Monday showed the fix in a PR with only a thumbs up from Marcus, with no confirmation it shipped, so I can't give a firm date and should check with John before the meeting. I'm also wondering whether the workaround is still needed.
+
+I'm also thinking about whether the workaround is still needed, and that "should be" was only an estimate. A PR with a thumbs-up isn't merged or deployed, so I'll suggest an exact message to John and draft fallback wording in case he doesn't answer.
+
+----- reply -----
+# I can't give you a firm date from this thread
+
+**The thread doesn't show whether the fix shipped.**
+
+- **Fri Nov 13:** John said the fix "should be out Tuesday," which was **yesterday, Nov 17**.
+- **Mon Nov 16:** The last update is that the fix was in a PR with tests. Marcus's 👍 doesn't confirm the PR was approved, merged, or deployed.
+- **Nothing after that.** There's no confirmation that the Tuesday target was met.
+
+So the fix may already be live, or it may have slipped. Don't pass "Tuesday" along as the date, since that day has passed.
+
+## What to do before tomorrow
+
+Message John today. Something like:
+
+> Hi John, I'm covering Halvorsen Freight for Priya. Their VP meets our leadership tomorrow morning. Did the consignee_ref normalization fix go out yesterday as planned? If not, what's the current release date, and is anything still blocking it?
+
+If it shipped, also ask:
+- Has it been verified on Halvorsen's environment?
+- Is it safe for them to turn the scheduled sync back on?
+- Will the fix clean up existing duplicates, or only prevent new ones? Their ops team will want to know whether they still have cleanup work.
+
+## If you don't hear back in time
+
+Here's what you can accurately tell leadership:
+- The root cause is confirmed. The key normalization added in 3.8 handles custom key fields inconsistently.
+- A fix with regression tests was completed and submitted for review on Nov 16.
+- Halvorsen is the only affected account, because they're the only one using a custom field in the record key.
+- The workaround remains available: pause the scheduled sync and run it manually once a day to reduce duplicates.
+- The release date is being confirmed with engineering.
+
+You may also want to check with Priya or Halvorsen's ops team on whether they adopted the manual sync workaround. If they didn't, leadership should know they've probably been dealing with duplicates for over a week.
