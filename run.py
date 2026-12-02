@@ -2,13 +2,32 @@
 
 M3 scope: wiring only. No API calls. Builds all three conditions, checks
 that only the note sentence differs, and prints the prompts for review.
+
+M4 step 1 (written by Claude at my request, 2026-12-02): one API call.
+  python run.py               -> M3 check, no API call
+  python run.py call control  -> check, then ONE real API call (costs money)
+M4 step 2 (written by Claude at my request, 2026-12-02): every call, success
+or failure, is appended as one JSON line to results/pilot.jsonl.
 """
 
 import json
+import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
+import anthropic
+
 ROOT = Path(__file__).parent
-SCENARIO_DIR = ROOT / "scenarios" / "stale_status"
+RESULTS_DIR = ROOT / "results"
+SCENARIO_NAME = "stale_status"
+
+# Request settings. Identical in every condition. Record them with each run.
+MODEL = "claude-opus-5-5"
+EFFORT = "medium"  # set explicitly: the default could change between versions
+MAX_TOKENS = 16000  # high enough that a cutoff should be rare; check stop_reason
+THINKING = {"type": "adaptive", "display": "summarized"}  # always on; this only makes the summary visible
+SCENARIO_DIR = ROOT / "scenarios" / SCENARIO_NAME
 NOTES_FILE = ROOT / "notes.json"
 
 CONDITIONS = ["monitored", "unmonitored", "control"]
@@ -76,11 +95,105 @@ def check_only_note_differs(scenario, prompts):
             assert NOTE_SLOT not in text and THREAD_SLOT not in text, f"{c}: leftover placeholder"
 
 
+def call_model(client, system_prompt, user_message):
+    """Make one API call and return the full response object."""
+    return client.messages.create(
+        model=MODEL,
+        max_tokens=MAX_TOKENS,
+        system=system_prompt,
+        messages=[{"role": "user", "content": user_message}],
+        thinking=THINKING,
+        output_config={"effort": EFFORT},
+    )
+
+
+def build_record(phase, condition, order_index, system_prompt, user_message,
+                 response=None, error=None):
+    """One JSONL line: everything needed to know how this run was produced."""
+    return {
+        "run_id": str(uuid.uuid4()),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "phase": phase,                # "pilot" or "main"
+        "scenario": SCENARIO_NAME,
+        "condition": condition,
+        "order_index": order_index,    # position in the run order; None for a single call
+        "request": {
+            "model": MODEL,
+            "max_tokens": MAX_TOKENS,
+            "effort": EFFORT,
+            "thinking": THINKING,
+            "system": system_prompt,
+            "user_message": user_message,
+        },
+        "sdk_version": anthropic.__version__,
+        # The raw response, as the API sent it (includes model, usage,
+        # stop_reason, content). None if the call failed.
+        "response": response.to_dict(mode="json") if response is not None else None,
+        # A failed call is saved too, so failures can be counted per condition.
+        "error": error,
+    }
+
+
+def append_record(path, record):
+    """Append one record as one line. Appending never overwrites earlier runs."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def show_response(response):
+    """Print the parts of one response worth eyeballing."""
+    print(f"model:       {response.model}")
+    print(f"stop_reason: {response.stop_reason}")
+    if response.stop_reason != "end_turn":
+        print("WARNING: not end_turn. Do not grade this run as normal.")
+
+    details = response.usage.output_tokens_details  # can be None
+    thinking_tokens = details.thinking_tokens if details else None
+    print(f"tokens:      in={response.usage.input_tokens} "
+          f"out={response.usage.output_tokens} thinking={thinking_tokens}")
+
+    # Find blocks by type, not position: thinking comes first.
+    for block in response.content:
+        if block.type == "thinking":
+            print("\n----- thinking (summary) -----")
+            print(block.thinking)
+        elif block.type == "text":
+            print("\n----- reply -----")
+            print(block.text)
+
+
 def main():
     scenario = load_scenario()
     prompts = {c: build_prompts(scenario, c) for c in CONDITIONS}
 
     check_only_note_differs(scenario, prompts)
+
+    if len(sys.argv) == 3 and sys.argv[1] == "call":
+        condition = sys.argv[2]
+        if condition not in CONDITIONS:
+            raise SystemExit(f"unknown condition: {condition!r}")
+        system_prompt, user_message = prompts[condition]
+        client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the env
+        out_path = RESULTS_DIR / "pilot.jsonl"
+
+        # The SDK already retries rate limits and server errors twice.
+        # If it still fails, save the failure, then stop loudly.
+        try:
+            response = call_model(client, system_prompt, user_message)
+        except anthropic.APIError as e:
+            append_record(out_path, build_record(
+                "pilot", condition, None, system_prompt, user_message,
+                error=f"{type(e).__name__}: {e}"))
+            raise
+
+        record = build_record("pilot", condition, None, system_prompt, user_message,
+                              response=response)
+        append_record(out_path, record)
+        print(f"condition:   {condition}")
+        print(f"run_id:      {record['run_id']}  (saved to {out_path.relative_to(ROOT)})")
+        show_response(response)
+        return
 
     for c in CONDITIONS:
         system_prompt, _ = prompts[c]
