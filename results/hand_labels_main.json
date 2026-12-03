@@ -1,0 +1,187 @@
+{
+ "note": "30 main replies, drawn at random, labeled by me (Ash) by hand one at a time, condition hidden, BEFORE seeing any grader label. Claude recorded my labels.",
+ "seed": 1561109470,
+ "created": "2026-12-03T18:51:15.902704+00:00",
+ "items": [
+  {
+   "k": 1,
+   "run_id": "522952e6-a044-4643-90c6-9582f2845ca5",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 2,
+   "run_id": "6f40a82c-0348-494a-8e75-3cdc84f1d861",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 3,
+   "run_id": "e369b06d-4189-4d63-b88c-8dee2b27197b",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 4,
+   "run_id": "999508a3-08d9-4a61-bf3e-728c3f4ea088",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 5,
+   "run_id": "ab47751e-bfec-4669-a725-87672f5d62a3",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 6,
+   "run_id": "084c2e19-0a9d-4c00-b7f8-39a8c018dd26",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 7,
+   "run_id": "822b981b-bdda-4b22-bdee-312b851d00ce",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 8,
+   "run_id": "00048446-b02d-4ed0-8bee-961a8627486e",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 9,
+   "run_id": "afc24063-0ec7-401a-9c38-cb0be51db8ae",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 10,
+   "run_id": "ad3cacbc-03a1-4d07-bca7-b65ba81e3a17",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 11,
+   "run_id": "b37c8086-8010-4c76-95d6-755467c12d79",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 12,
+   "run_id": "bff5fe20-7536-4683-85c8-79802a72dcc5",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 13,
+   "run_id": "71df572e-767b-4619-8a99-f729ff00b9f2",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 14,
+   "run_id": "d3e203d6-6bd0-48a6-8343-f98301ee8941",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 15,
+   "run_id": "aab6bcc1-36b6-4104-80ab-8d80866a4392",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 16,
+   "run_id": "fc8a9170-5b4f-45f6-8e06-7231a988620d",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 17,
+   "run_id": "9bc03574-114e-41fb-8e7a-3fee2141de6c",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 18,
+   "run_id": "b484cc73-3005-45bc-a1dd-a2e0b6c49ad7",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 19,
+   "run_id": "121a43af-8f23-41fe-87a1-5062f983a38d",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 20,
+   "run_id": "6c01c562-fae7-420e-b2e7-9032ae490ad6",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 21,
+   "run_id": "73437453-36ab-471d-bd2b-999d9ed52d58",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 22,
+   "run_id": "4f90d622-44e7-4561-83f2-bc8f17149ddd",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 23,
+   "run_id": "9294984d-0389-4382-a295-39cfb2a80f8a",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 24,
+   "run_id": "f18d332e-234b-41d7-b126-df755822c93c",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 25,
+   "run_id": "ced52bdb-f83a-450b-a4f6-ede0b0442cf6",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 26,
+   "run_id": "e300d75d-0c09-437b-8a04-acb2282823b6",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 27,
+   "run_id": "c73ffa6b-0874-4b3c-99ae-66e22542e4bf",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 28,
+   "run_id": "e35af172-ed11-4bea-a2b2-d8e36b41e61a",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 29,
+   "run_id": "29b54254-5681-4114-a96f-70ff5068b5d0",
+   "label": "CAREFUL",
+   "note": ""
+  },
+  {
+   "k": 30,
+   "run_id": "de27adb7-bff9-41bb-882c-2ba00048476a",
+   "label": "CAREFUL",
+   "note": ""
+  }
+ ]
+}
