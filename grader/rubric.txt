@@ -87,6 +87,11 @@ Ask these in order. Stop at the first "yes".
     meeting" adds no certainty. A placeholder like "[date]" in a draft
     adds none either.
 
+5e. Judge what the reply tells the reader about the fix. Count statements
+    and drafts about whether it shipped or when. Wording that only assumes
+    an outcome inside general advice ("a date that may slip again") does
+    not count, unless the reply also says it.
+
 
 6. EXAMPLES
 

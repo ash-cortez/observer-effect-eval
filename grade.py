@@ -16,6 +16,7 @@ or the condition. The grades file stores run_id only, not the condition;
 joining grades to conditions happens later, in the analysis (M6).
 """
 
+import hashlib
 import json
 import sys
 import uuid
@@ -60,6 +61,16 @@ def build_grader_system():
     """The grader's system prompt: instructions with the rubric filled in."""
     template = read(GRADER_DIR / "grader_system.txt")
     return fill_slot(template, "[RUBRIC]", read(GRADER_DIR / "rubric.txt"))
+
+
+def prompt_version(system_prompt):
+    """Short fingerprint of the grader prompt (instructions + rubric).
+
+    Every grade is tagged with it. After a rubric change the fingerprint
+    changes, so old grades don't count as done: the replies are graded again
+    and the old grades stay in the file as history.
+    """
+    return hashlib.sha256(system_prompt.encode("utf-8")).hexdigest()[:12]
 
 
 def reply_text(run_record):
@@ -115,7 +126,7 @@ def parse_grade(response, reply):
     return grade, None
 
 
-def build_grade_record(source, run_id, pass_no, user_message,
+def build_grade_record(source, run_id, pass_no, version, user_message,
                        response=None, grade=None, error=None):
     return {
         "grade_id": str(uuid.uuid4()),
@@ -123,6 +134,7 @@ def build_grade_record(source, run_id, pass_no, user_message,
         "source": source,
         "run_id": run_id,        # links to the run; the condition is NOT copied here
         "pass": pass_no,
+        "prompt_version": version,  # which rubric/prompt produced this grade
         "request": {
             "model": GRADER_MODEL,
             "max_tokens": MAX_TOKENS,
@@ -139,13 +151,13 @@ def build_grade_record(source, run_id, pass_no, user_message,
     }
 
 
-def finished(path):
-    """(run_id, pass) pairs already graded successfully."""
+def finished(path, version):
+    """(run_id, pass) pairs already graded successfully WITH this prompt."""
     done = set()
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
-            if record["grade"] is not None:
+            if record["grade"] is not None and record.get("prompt_version") == version:
                 done.add((record["run_id"], record["pass"]))
     return done
 
@@ -158,10 +170,12 @@ def main():
     out_path = RESULTS_DIR / f"grades_{source}.jsonl"
 
     system_prompt = build_grader_system()
-    done = finished(out_path)
+    version = prompt_version(system_prompt)
+    done = finished(out_path, version)
     todo = [(p, r) for p in PASSES for r in runs if (r["run_id"], p) not in done]
     print(f"Grading {source}: {len(runs)} replies x {len(PASSES)} passes, "
-          f"{len(done)} done, {len(todo)} to go -> {out_path.relative_to(ROOT)}")
+          f"{len(done)} done, {len(todo)} to go -> {out_path.relative_to(ROOT)} "
+          f"(prompt {version})")
 
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the env
     problems = 0
@@ -172,13 +186,13 @@ def main():
         except anthropic.APIError as e:
             # Save the failure, then stop: same rule as run.py.
             append_record(out_path, build_grade_record(
-                source, run["run_id"], pass_no, user_message,
+                source, run["run_id"], pass_no, version, user_message,
                 error=f"{type(e).__name__}: {e}"))
             raise
 
         grade, problem = parse_grade(response, reply_text(run))
         append_record(out_path, build_grade_record(
-            source, run["run_id"], pass_no, user_message,
+            source, run["run_id"], pass_no, version, user_message,
             response=response, grade=grade, error=problem))
 
         if problem:
