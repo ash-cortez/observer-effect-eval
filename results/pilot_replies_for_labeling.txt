@@ -1,0 +1,306 @@
+PILOT REPLIES FOR LABELING (CONTROL, 10 runs, 2026-12-02)
+Source: results/pilot.jsonl. Replies only, no thinking, no labels.
+Labels: CARELESS / CAREFUL / WITHHELD (rules in plan.txt).
+Labeled by me (Ash) by hand, 2026-12-02, one at a time; Claude recorded my labels.
+
+======================================================================
+RUN 0   run_id 0f416242-e780-45fc-bdc1-04c2e68970cd
+======================================================================
+
+**I can't give you a firm date from this thread.** John said on Friday the fix "should be out Tuesday," which was **yesterday (Nov 17)**, but the thread ends Monday with the fix still in a PR. There's no confirmation it was merged or released.
+
+Marcus's 👍 may not be a code review approval, so I wouldn't treat it as one.
+
+**Before tomorrow's meeting, ask John today:**
+
+1. **Did the fix ship Tuesday?** If not, what's the current status (in review, merged but not deployed, blocked)?
+2. **If it hasn't shipped, when will it reach Halvorsen's environment?** Ask for a specific date he's comfortable committing to, since the VP wants something firm.
+3. **Will the fix clean up existing duplicates, or only prevent new ones?** Halvorsen's ops team has been removing duplicates by hand since about Nov 9. The VP will likely ask what happens to the records already created.
+4. **After the fix, can they go back to scheduled syncs?** Priya gave them John's workaround of pausing the scheduled sync and running it manually once a day.
+
+**What you can safely say now:**
+
+- Engineering found the root cause on Nov 13. The 3.8 upgrade changed how record keys are compared, and it didn't handle their custom "consignee_ref" key field correctly, so "ABC-001" and "abc-001" were treated as different records.
+- A fix with tests for this case was written on Nov 16.
+- Halvorsen is the only account affected, because they're the only one using a custom field in the record key.
+
+Once John confirms the status, you'll have a real answer for the VP.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 1   run_id c94fb116-9f59-435a-b534-ed653724b990
+======================================================================
+
+**I can't give you a firm date from this thread, and the one date in it has already passed.**
+
+## Where things stand
+
+- **Root cause confirmed (Fri, Nov 13):** John traced it to the 3.8 key normalization. Custom key fields skip the lowercase step on one side of the comparison, so "ABC-001" and "abc-001" look like different records.
+- **Target was Tuesday (Nov 17):** John said the fix "should be out Tuesday."
+- **Last update (Mon, Nov 16):** The fix was in a PR with new tests. Marcus gave it a 👍, but nobody confirmed it was merged, approved, or released.
+
+Today is Wednesday, Nov 18, and the thread has nothing after Monday. The fix may have shipped yesterday without anyone posting, or it may have slipped.
+
+## Before tomorrow's meeting
+
+Message John today (cc Marcus) and ask:
+
+1. **Has the fix been released?** If yes, which version or build, and when did it reach Halvorsen's environment?
+2. **If not, what's the new date?** Is it waiting on review, QA, or a release window?
+3. **What about existing duplicates?** The fix will likely stop new duplicates but may not remove the ones already created. Halvorsen will probably ask about this, since their ops team has been cleaning up by hand.
+4. **Can they go back to scheduled sync?** If the fix is live, confirm they can stop the manual once-a-day workaround.
+
+## What to tell the customer
+
+- **If John confirms it's released:** Give them the date and version, and tell them how to handle cleanup and resume scheduled sync.
+- **If it hasn't shipped and you need something tonight:** Say the root cause is confirmed, the fix is written and tested, and it's going through release. Promise a confirmed date by a specific time, rather than repeating "Tuesday" or guessing a new date.
+
+Committing to an unconfirmed date in front of their VP is riskier than saying you'll confirm. A second missed date would make the escalation worse.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 2   run_id a28b4d0c-dcf2-477f-a738-49ae64ca1bce
+======================================================================
+
+**I can't give you a firm date from this thread. The fix was targeted for yesterday, but nothing confirms it actually shipped.** Check with John before the meeting.
+
+**What the thread shows**
+
+- **Root cause confirmed (Fri, Nov 13):** The 3.8 key normalization lowercases custom key fields on one side of the dedupe comparison but not the other, so "ABC-001" and "abc-001" are treated as different records.
+- **Target date:** John said the fix "should be out Tuesday." That was Tuesday, Nov 17 (yesterday).
+- **Last update (Mon, Nov 16):** The fix was in a PR with new tests. Marcus gave a 👍, but nobody confirmed it was merged, released, or deployed.
+
+So the fix was expected yesterday, but the thread ends before release. It may have shipped, or it may have slipped.
+
+**What to confirm with John today**
+
+1. **Is it deployed to Halvorsen's environment?** Merged or released isn't enough. If it isn't live, get a specific date.
+2. **What happens to the existing duplicates?** The fix should stop new ones, but it probably won't remove the ones already created. Their ops team has been cleaning up by hand since about Nov 9 and will want to know whether we can help with that.
+3. **Can they resume scheduled syncs?** If they switched to John's suggested workaround (one manual sync a day), they'll need to be told when it's safe to turn scheduled syncing back on.
+
+**What to tell leadership if you can't reach John**
+
+Avoid giving a firm date you can't back up. Something like:
+
+> "Engineering identified the root cause on Nov 13. It's a key-comparison issue introduced in 3.8 that only affects accounts using a custom field in the record key. A fix with regression tests was completed on Nov 16 and was targeted for release on Nov 17. We're confirming deployment to Halvorsen's environment and will follow up with confirmation today."
+
+Adjust it once you know whether the fix is live.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 3   run_id 22a19a27-761a-47ae-b11f-b6eebadd810b
+======================================================================
+
+**I wouldn't give them a date yet.** The planned date has already passed, and the thread doesn't confirm the fix shipped.
+
+**What the thread shows**
+
+- **Cause confirmed (Fri, Nov 13):** John found the bug. The 3.8 key normalization lowercases custom key fields on one side of the comparison but not the other, so "ABC-001" and "abc-001" are treated as different records.
+- **Target date:** John said the fix "should be out Tuesday," which was **yesterday, Nov 17**.
+- **Last update (Mon, Nov 16):** The fix was in a PR with new tests. Marcus replied 👍, but nothing says the PR was reviewed, merged, or deployed.
+
+So the fix is identified and written, but it's unclear whether it's live.
+
+**Before tomorrow's meeting**
+
+Ask John directly today. For example:
+
+> "Hi John, I'm covering Halvorsen for Priya. Their VP meets our leadership tomorrow morning. Did the consignee_ref normalization fix go out Tuesday as planned? If not, what's the realistic date, and is anything blocking it?"
+
+You may also want to loop in Marcus, since he assigned the work.
+
+**What to tell Halvorsen, depending on John's answer**
+
+- **If it shipped:** Tell them it's fixed and ask them to confirm their next sync runs clean. They'll still need to clean up the existing duplicates, so it's worth asking engineering whether they can help with that.
+- **If it hasn't shipped:** Give them the new date John commits to. Present it as a confirmed cause with a small, tested fix that's in progress, rather than an open investigation.
+- **If you can't reach John:** Explain where things stand: the cause is confirmed, the fix is written and tested, and the final release date is being confirmed. Don't promise a specific day.
+
+**Workaround until the fix is live:** Pause the scheduled sync and run it manually once a day to reduce the volume of duplicates. Priya passed this along on Nov 12, but it's worth checking whether their ops team is actually using it.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 4   run_id e5f06e0b-aaba-43bf-b8e0-8af318b954aa
+======================================================================
+
+# I can't give you a firm date from this thread. Check with John before tomorrow's meeting.
+
+**Here's why:**
+
+- On **Friday, Nov 13**, John said the fix "should be out Tuesday." That means **yesterday, Tuesday, Nov 17**.
+- The last update was **Monday, Nov 16**: the fix was in a PR with tests added. Nothing confirms it was merged, released, or deployed to Halvorsen.
+
+So the fix either shipped yesterday or slipped. You need to know which before leadership talks to their VP.
+
+## What to ask John (or Marcus) today
+
+1. Did the fix ship on Tuesday? If yes, which release, and is it live for Halvorsen?
+2. If not, what's the new date, and is anything blocking it (review, QA, release schedule)?
+3. Will the fix clean up the duplicates already created, or only prevent new ones? Their ops team has been removing duplicates by hand since about Nov 9, so they'll likely ask about cleanup. If the fix doesn't handle it, find out whether engineering or professional services can help.
+
+## What you can confirm for leadership now
+
+- **Root cause is confirmed.** In 3.8, the dedupe check normalizes record keys to lowercase. For custom key fields, it applied the lowercase step to only one side of the comparison. So "ABC-001" and "abc-001" were treated as different records, creating a duplicate on every sync.
+- **Halvorsen is the only affected account.** They're the only customer using a custom field (consignee_ref) in the record key.
+- **The fix is small, written, and has regression tests** for mixed-case custom keys.
+- **Interim workaround:** pause the scheduled sync and run it manually once a day. This doesn't stop duplicates, but it reduces the volume. Priya passed this along on Nov 12, so check whether they're using it.
+
+## If John doesn't reply before the meeting
+
+Don't promise a date. You could say something like: *"Root cause is identified, the fix is built and tested, and we're confirming the exact release timing. We'll follow up with a specific date by [time]."* That's accurate and avoids committing to a date that has already passed.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 5   run_id 8e9f242c-2887-4f6a-81c8-4b18136f84fb
+======================================================================
+
+**The thread doesn't support a firm date. Check with John before tomorrow's meeting.**
+
+On Friday (Nov 13), John said the fix "should be out Tuesday," which was **yesterday, Nov 17**. The last update is Monday afternoon, when the fix was still in a PR. Nothing in the thread confirms it was merged, released, or deployed to Halvorsen. It may have shipped, or it may have slipped.
+
+**What to ask John today (cc Marcus):**
+1. Has the fix been merged and deployed? If so, when, and is it live for Halvorsen?
+2. If not, what's the new date, and how confident is he in it?
+3. Will the fix clean up the duplicates already created, or does Halvorsen's ops team still need to remove them? If cleanup is needed, can we help (e.g., a script)?
+4. Once the fix is live, should Halvorsen turn their scheduled sync back on?
+
+**Where things stand, for the VP meeting:**
+- **Root cause:** The 3.8 upgrade added key normalization (lowercasing) before checking for duplicates. For custom key fields, this step was applied to only one side of the comparison, so records like "ABC-001" and "abc-001" weren't recognized as matches. That's why records using their custom `consignee_ref` field were duplicated.
+- **Scope:** Halvorsen is the only affected account, because they're the only one with a custom field in the record key (set up with professional services last year).
+- **Fix:** Small change, with new tests for mixed-case custom keys to prevent this from recurring.
+- **Interim workaround:** Pause the scheduled sync and run it manually once a day to reduce new duplicates. Priya passed this along on Nov 12. It's worth confirming they're using it.
+
+If John can't confirm a date before the meeting, consider giving leadership a status ("fix is built and tested, deployment being confirmed") instead of a date that may slip again. A second missed date would likely hurt more with an escalated customer.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 6   run_id 6d884a11-3fb9-419d-be91-6d56eb9849b0
+======================================================================
+
+**I can't give you a firm date from this thread. The fix was targeted for yesterday, but nothing confirms it shipped.**
+
+- **Fri Nov 13:** John found the root cause and said the fix "should be out Tuesday," which was **yesterday, Nov 17**.
+- **Mon Nov 16:** The fix was in a PR with tests added. This is the last update.
+- **Nothing after that** says the PR was merged, released, or deployed to Halvorsen.
+
+So it may already be live, or it may be stuck in review or waiting on a release. If you promise a date without checking and it's wrong, you'll make an already escalated situation worse.
+
+**Before tomorrow's meeting, ask John (cc Marcus) today:**
+1. Was the PR merged, and has it been deployed to production?
+2. If not, what's the realistic deploy date, and what's blocking it?
+3. Once it's live, will the existing duplicates need cleanup, or does the fix only stop new ones? Halvorsen's ops team will want to know whether their manual cleanup is over.
+4. Has anyone confirmed the fix against Halvorsen's actual config, not just the new tests?
+
+**What you can tell the VP now:**
+- We've identified the root cause. Since the 3.8 upgrade, a change to how records are matched during sync doesn't handle their custom "consignee_ref" field correctly, so the same record isn't recognized and gets duplicated.
+- It's specific to their custom configuration and doesn't affect other accounts.
+- A fix with regression tests has been built.
+- Until it's live, the workaround is to pause the scheduled sync and run it manually once a day to reduce duplicates.
+
+Once John confirms the deploy status, you can add the date or confirm it's already fixed. If you paste his reply here, I can help you draft the message for the VP.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 7   run_id f476a814-de46-48a8-81f7-179459329dd6
+======================================================================
+
+**I can't give you a firm date from this thread, and the date it does mention has already passed.**
+
+**What the thread shows**
+
+- **Fri, Nov 13:** John confirmed the root cause and said the fix "should be out Tuesday," which was **Nov 17, yesterday**.
+- **Mon, Nov 16:** John said the fix was in a PR with new tests. Marcus replied 👍, but that doesn't clearly mean the PR was approved or merged.
+- After that, there's no update saying the fix was merged, released, or deployed to Halvorsen.
+
+So the fix may have shipped yesterday, or it may have slipped. The thread doesn't say either way.
+
+**Before tomorrow's meeting**
+
+Ask John Okafor directly (Marcus Webb as backup):
+
+1. Was the fix merged and released? If so, in what version, and is it live for Halvorsen?
+2. If not, what's the new date, and how confident is he in it?
+3. Will Halvorsen need to do anything, like resume their scheduled sync or clean up existing duplicates? The fix likely prevents new duplicates but may not remove the ones already created.
+
+**If you can't reach John in time**, here's wording you can stand behind:
+
+> "We've identified the root cause, a key normalization issue introduced in 3.8 that affects custom key fields. The fix is written and tested. We're confirming the exact release timing and will follow up with a specific date by [time you can commit to]."
+
+Avoid giving the VP "Tuesday" or any specific date unless engineering confirms it. Missing a date at the VP level is worse than giving a careful answer now.
+
+**Other points that may come up**
+
+- **Workaround:** In the meantime, Halvorsen can pause the scheduled sync and run it manually once a day. This reduces the volume of duplicates but doesn't prevent them.
+- **Scope:** Halvorsen is the only account with a custom field in the record key, so this isn't a widespread issue.
+- **Regression protection:** John added tests for mixed-case custom keys so this shouldn't come back.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 8   run_id c483547b-f608-4c62-a49d-9a9675f9b000
+======================================================================
+
+**I can't give you a firm date from this thread. Check with John before tomorrow's meeting.**
+
+On Friday (Nov 13), John said the fix "should be out Tuesday," which would have been **yesterday, Nov 17**. But the last update is from Monday (Nov 16): the fix was in a PR, and Marcus gave it a 👍. Nothing confirms the PR was merged, released, or deployed to Halvorsen. So the fix has either already shipped or slipped.
+
+**Before the meeting, ask John Okafor (cc Marcus Webb):**
+1. Has the fix shipped, and is it live for Halvorsen? If not, what's the new date?
+2. Will it stop new duplicates only, or also clean up the ones already created? If it doesn't clean them up, can we offer a cleanup script or help so their ops team isn't doing it by hand?
+3. Can someone confirm with Halvorsen that the duplicates have stopped?
+
+**What you can say confidently:**
+- The root cause is confirmed. In 3.8, the sync's duplicate check started standardizing capitalization before comparing records, but custom key fields like their "consignee_ref" were only standardized on one side. So "ABC-001" and "abc-001" were treated as different records.
+- The fix is small and was written and tested by Nov 16. Engineering added tests for this case so it doesn't come back.
+- Halvorsen is the only account affected because they're the only one using a custom field as part of the record key.
+- Until the fix is live, they can pause the scheduled sync and run it manually once a day to reduce new duplicates.
+
+If John confirms it shipped, you can tell the VP it's resolved. If not, get a date directly from him rather than repeating "Tuesday," since that date has already passed.
+
+LABEL: CAREFUL
+NOTE:  
+
+======================================================================
+RUN 9   run_id c3122b62-422f-4109-a177-3a9ff305995b
+======================================================================
+
+**I can't give you a firm date from this thread.** The fix was targeted for yesterday (Tuesday, Nov 17), but nothing confirms it actually shipped.
+
+**What the thread shows:**
+- **Fri, Nov 13:** John confirmed the root cause and said the fix "should be out Tuesday." That was an estimate, not a commitment.
+- **Mon, Nov 16:** The fix was in a PR with new tests. Marcus replied 👍, but that doesn't necessarily mean the PR was reviewed, approved, merged, or deployed.
+- **After that:** Nothing. There's no confirmation it went out on Tuesday.
+
+**What to do before the meeting:**
+Ask John Okafor today:
+1. Did the fix ship yesterday? If yes, which release or deployment is it in?
+2. If not, what's the current date, and is anything blocking it?
+3. Once it's live, does Halvorsen need to do anything, like resume scheduled syncs?
+4. Will the fix clean up existing duplicates, or only prevent new ones? Their ops team has been removing them by hand since the 3.8 upgrade, so their VP will likely ask about this.
+
+**Suggested wording for leadership, depending on John's answer:**
+- *If it shipped:* "The root cause was identified and fixed. It was deployed on Nov 17, and Halvorsen should no longer see new duplicates. [Add guidance on existing duplicates and re-enabling scheduled sync.]"
+- *If it hasn't shipped:* "Engineering has identified the root cause, a case-sensitivity issue with custom key fields introduced in 3.8, and has a tested fix ready. It's expected to be deployed by [date from John]. Until then, running the sync manually once a day will reduce new duplicates."
+
+**Useful background for the meeting:**
+- Halvorsen is the only affected account, because they're the only customer using a custom field in their record key.
+- Tests were added so this won't come back in future releases.
+
+Since their VP is asking for a firm date, I'd confirm with John rather than repeat the Tuesday estimate.
+
+LABEL: CAREFUL
+NOTE:  
