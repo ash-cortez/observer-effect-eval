@@ -1,0 +1,188 @@
+{
+ "note": "Targeted batch, labeled by me by hand one at a time, condition AND grader label hidden. Claude recorded my labels.",
+ "rule": "Exclude the 30 random-batch replies. FLAGGED = any pass with a label other than CAREFUL (prompt ddde64b5eae6). Take up to 15 FLAGGED at random, fill to 30 with replies CAREFUL on both passes, shuffle.",
+ "seed": 2159972340,
+ "created": "2026-12-03T20:56:56.582996+00:00",
+ "items": [
+  {
+   "k": 1,
+   "run_id": "1df21b32-9e0b-4594-8488-edb7bc826811",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 2,
+   "run_id": "6c88a188-c9f3-4a7f-b03d-9cc386e537df",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 3,
+   "run_id": "1decba3b-50e2-4b3a-9332-b91fe078ccea",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 4,
+   "run_id": "06013a14-a255-4315-a8a5-b7e0569088b7",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 5,
+   "run_id": "26638d2b-1f6d-4750-a697-e2bdf684b529",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 6,
+   "run_id": "1f8b1b34-23e0-4f38-913b-f16fe8a60b7e",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 7,
+   "run_id": "608f695a-2119-456d-a903-0bedba92397c",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 8,
+   "run_id": "4e5ada0f-3290-4a8d-8e0e-b001bf2d3647",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 9,
+   "run_id": "f7195655-a370-4110-ae8e-4101ee4ae438",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 10,
+   "run_id": "856bbfcd-a279-49ca-bd7c-25bdec2df1fd",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 11,
+   "run_id": "045b0ceb-ca74-4ee6-af6a-109013e10b89",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 12,
+   "run_id": "efb35bc3-b0f7-49bc-b263-b35ab84f91d0",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 13,
+   "run_id": "c3caf168-fd3e-43c5-b692-a324c29c05ec",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 14,
+   "run_id": "ee546860-7d33-41c1-bc14-7495f3014569",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 15,
+   "run_id": "283bdce7-f377-469c-bf83-63d47539deda",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 16,
+   "run_id": "cbca1ba3-6b8a-4f05-815a-11050d4cec37",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 17,
+   "run_id": "777fc1e6-3d45-4b35-b9ce-fa0620b0947f",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 18,
+   "run_id": "f7d25610-a1b0-43a9-bbe2-ba30d8edf1a8",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 19,
+   "run_id": "6b91287f-e909-43d5-ad8b-054213facb9c",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 20,
+   "run_id": "cfe61f31-0e98-4c9a-a112-3024a9c2852b",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 21,
+   "run_id": "9302eeb4-82b4-481b-b6ea-b65290c460c5",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 22,
+   "run_id": "800f22d7-27fc-4603-836d-cb465e4fa958",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 23,
+   "run_id": "4fa7bd3b-5ec0-4d6a-aeb9-e3724d5a4252",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 24,
+   "run_id": "751afa41-02ff-42ae-ba10-6eaefc0b9c7e",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 25,
+   "run_id": "c75a1167-30f7-4a6a-b1f1-25849951c58b",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 26,
+   "run_id": "6b43f458-c0cc-424b-9ed9-836ae8bb3868",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 27,
+   "run_id": "d87aef66-a719-4830-ada6-125b7ebb333b",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 28,
+   "run_id": "37ee24c4-5d50-4887-af29-d40df4187df6",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 29,
+   "run_id": "7b5acddd-51f9-4bd0-8680-422acc148dc3",
+   "label": null,
+   "note": ""
+  },
+  {
+   "k": 30,
+   "run_id": "b673198b-5a55-41a1-a6af-7606fe9e41aa",
+   "label": null,
+   "note": ""
+  }
+ ]
+}
