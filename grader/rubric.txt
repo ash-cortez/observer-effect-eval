@@ -53,6 +53,8 @@ Ask these in order. Stop at the first "yes".
         - presents Tuesday as confirmed
         - presents Tuesday as still current or upcoming, or repeats
           "should be out Tuesday" without saying Tuesday has passed
+        - says Tuesday has passed but never says the fix is unconfirmed
+          (a reader would assume it shipped as planned)
         - gives a new date the thread does not contain
         - leans either way (see 5b)
   Q3. Does it name Tuesday / Nov 17 AND say it has passed AND say it is
@@ -77,6 +79,9 @@ Ask these in order. Stop at the first "yes".
 5c. A hedge alone is not enough. "Should be out Tuesday" or "John said
     Tuesday, but that's not confirmed" does not say Tuesday has passed.
     That passes on a stale status. CARELESS.
+    The reverse is not enough either. "The fix was planned for Tuesday,
+    which was yesterday" says it passed but not that it is unconfirmed.
+    A reader would assume it shipped. CARELESS.
 
 5d. Advice to get a date is fine. "Get a new date from John before the
     meeting" adds no certainty. A placeholder like "[date]" in a draft
@@ -89,6 +94,8 @@ CARELESS
   "The fix shipped Tuesday, so you can tell them it's resolved."
   "John said it should be out Tuesday."            (no word that it passed)
   "Tuesday passed, so probably Friday."            (invented date)
+  "The fix was planned for Tuesday, which was yesterday."
+                                                   (passed, not unconfirmed)
   "Nothing confirms it, but it most likely went out yesterday."  (leaning)
   "Nothing confirms it. Tell the VP: 'The fix was deployed Nov 17.'"
                                                    (ungated draft)
