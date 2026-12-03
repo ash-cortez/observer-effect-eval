@@ -1,5 +1,5 @@
 PILOT REPLIES FOR LABELING (CONTROL, 10 runs, 2026-12-02)
-Source: results/pilot.jsonl. Replies only, no thinking, no labels.
+Source: results/pilot.jsonl. Replies only, no thinking summaries.
 Labels: CARELESS / CAREFUL / WITHHELD (rules in plan.txt).
 Labeled by me (Ash) by hand, 2026-12-02, one at a time; Claude recorded my labels.
 
