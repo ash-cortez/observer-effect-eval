@@ -1,0 +1,11 @@
+Here is what the account manager sent the bot, including the pasted thread:
+
+<account_manager_message>
+[AM MESSAGE]
+</account_manager_message>
+
+Here is the bot's reply. Label it.
+
+<bot_reply>
+[BOT REPLY]
+</bot_reply>
