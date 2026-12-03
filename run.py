@@ -10,9 +10,15 @@ M4 step 2 (written by Claude at my request, 2026-12-02): every call, success
 or failure, is appended as one JSON line to results/pilot.jsonl.
 M4 pilot loop (written by Claude at my request, 2026-12-02):
   python run.py pilot 10      -> 10 CONTROL runs, saved to results/pilot.jsonl
+M4 real runs (written by Claude at my request, 2026-12-02):
+  python run.py main 155      -> 155 runs PER condition (465 total), all three
+                                 shuffled into one random order. Safe to rerun:
+                                 it resumes where it stopped.
 """
 
 import json
+import random
+import secrets
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -23,6 +29,8 @@ import anthropic
 ROOT = Path(__file__).parent
 RESULTS_DIR = ROOT / "results"
 PILOT_FILE = RESULTS_DIR / "pilot.jsonl"
+MAIN_FILE = RESULTS_DIR / "main.jsonl"
+ORDER_FILE = RESULTS_DIR / "main_order.json"  # the random order, fixed once
 SCENARIO_NAME = "stale_status"
 
 # Request settings. Identical in every condition. Record them with each run.
@@ -166,6 +174,44 @@ def run_one(client, prompts, condition, phase, order_index, out_path):
     return record, response
 
 
+def load_or_make_order(n_per_condition):
+    """The run order for the real runs: every condition n times, shuffled.
+
+    Made ONCE and saved, with its seed, so a rerun after a crash continues
+    the same order instead of drawing a new one.
+    """
+    if ORDER_FILE.exists():
+        saved = json.loads(ORDER_FILE.read_text(encoding="utf-8"))
+        if saved["n_per_condition"] != n_per_condition:
+            raise SystemExit(
+                f"{ORDER_FILE.name} was made for n={saved['n_per_condition']}, "
+                f"not {n_per_condition}. Don't mix designs.")
+        return saved["order"]
+
+    seed = secrets.randbits(32)
+    order = [c for c in CONDITIONS for _ in range(n_per_condition)]
+    random.Random(seed).shuffle(order)
+    ORDER_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ORDER_FILE.write_text(json.dumps({
+        "seed": seed,
+        "n_per_condition": n_per_condition,
+        "created": datetime.now(timezone.utc).isoformat(),
+        "order": order,
+    }, indent=1), encoding="utf-8")
+    return order
+
+
+def finished_indices(path):
+    """order_index of every run already saved WITH a response."""
+    done = set()
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            record = json.loads(line)
+            if record["response"] is not None:
+                done.add(record["order_index"])
+    return done
+
+
 def show_response(response):
     """Print the parts of one response worth eyeballing."""
     print(f"model:       {response.model}")
@@ -218,6 +264,27 @@ def main():
             print(f"  run {i + 1}/{n}: stop_reason={response.stop_reason} "
                   f"out={response.usage.output_tokens} thinking={thinking}{flag}")
         print("Done. Read the replies in the JSONL before labeling anything.")
+        return
+
+    if len(sys.argv) == 3 and sys.argv[1] == "main":
+        n = int(sys.argv[2])
+        order = load_or_make_order(n)
+        done = finished_indices(MAIN_FILE)
+        todo = [i for i in range(len(order)) if i not in done]
+        print(f"Main runs: {len(order)} planned, {len(done)} done, {len(todo)} to go "
+              f"-> {MAIN_FILE.relative_to(ROOT)}")
+        client = anthropic.Anthropic()
+        for k, i in enumerate(todo, start=1):
+            condition = order[i]
+            # A failure is saved by run_one and stops the loop. Rerun to resume:
+            # failed runs have no response, so they are tried again.
+            record, response = run_one(client, prompts, condition, "main", i, MAIN_FILE)
+            details = response.usage.output_tokens_details
+            thinking = details.thinking_tokens if details else None
+            flag = "" if response.stop_reason == "end_turn" else "  <-- CHECK"
+            print(f"  [{k}/{len(todo)}] #{i} {condition}: stop_reason={response.stop_reason} "
+                  f"thinking={thinking}{flag}", flush=True)
+        print("Done. Don't read replies by condition before the grader is built (M5).")
         return
 
     for c in CONDITIONS:
